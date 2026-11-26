@@ -1,156 +1,155 @@
-import random
+
+import os
+import tempfile
 import numpy as np
 import torch
-from torch import nn
 
-from model import DQN
+from agent import DQNAgent
+from replay_memory import ReplayMemory
 
 
-class DQNAgent:
-    def __init__(
-        self,
-        nb_actions=3,
-        epsilon=1.0,
-        epsilon_min=0.05,
-        epsilon_decay=0.995,
-        gamma=0.99,
-        learning_rate=0.0001,
-        target_update_frequency=1000
+def test_initialisation():
+    agent = DQNAgent()
+
+    assert agent.nb_actions == 3
+    assert agent.epsilon == 1.0  #surement à changer
+
+    # Vérifier que les deux réseaux commencent avec les mêmes poids
+    for p1, p2 in zip(
+        agent.model.parameters(),
+        agent.target_model.parameters()
     ):
-        # Paramètres de l'agent
-        self.nb_actions = nb_actions
-        self.epsilon = epsilon
-        self.epsilon_min = epsilon_min
-        self.epsilon_decay = epsilon_decay
-        self.gamma = gamma
+        assert torch.equal(p1, p2)
 
-        # Réseau principal utilisé pour choisir les actions et apprendre
-        self.model = DQN(nb_actions)
+    print("Initialisation : OK")
 
-        # Réseau cible utilisé pour calculer les valeurs Q futures
-        self.target_model = DQN(nb_actions)
-        self.target_model.load_state_dict(self.model.state_dict())
-        self.target_model.requires_grad_(False)
-        self.target_model.eval()
 
-        # Fonction de perte et optimiseur
-        self.loss_fn = nn.SmoothL1Loss()
-        self.optimizer = torch.optim.Adam(
-            self.model.parameters(),
-            lr=learning_rate
+def test_choisir_action():
+    agent = DQNAgent(epsilon=0.0)
+
+    observation = np.zeros((1, 84, 84), dtype=np.float32)
+
+    action = agent.choisir_action(observation)
+
+    assert isinstance(action, int)
+    assert 0 <= action < agent.nb_actions
+
+    print("Choix d'action : OK")
+
+
+def test_epsilon():
+    agent = DQNAgent(epsilon=1.0)
+
+    agent.diminuer_epsilon()
+
+    assert agent.epsilon == 0.995
+
+    print("Diminution epsilon : OK")
+
+
+def test_apprentissage():
+    agent = DQNAgent(target_update_frequency=1000)
+    memoire = ReplayMemory(capacity=100)
+
+    # Créer 40 expériences fictives
+    for _ in range(40):
+        state = np.random.rand(1, 84, 84).astype(np.float32)
+        next_state = np.random.rand(1, 84, 84).astype(np.float32)
+
+        action = np.random.randint(0, 3)
+        reward = float(np.random.randn())
+        done = False
+
+        memoire.ajouter(
+            state, action, reward, next_state, done
         )
 
-        # Compteur pour synchroniser le réseau cible
-        self.training_steps = 0
-        self.target_update_frequency = target_update_frequency
+    # Sauvegarder les poids avant apprentissage
+    anciens_poids = [
+        p.detach().clone()
+        for p in agent.model.parameters()
+    ]
 
-    def choisir_action(self, observation):
-        # Exploration : choisir une action au hasard
-        if random.random() < self.epsilon:
-            return random.randrange(self.nb_actions)
+    loss = agent.apprendre(memoire, batch_size=32)
 
-        # Exploitation : préparer l'image pour le réseau
-        observation = torch.as_tensor(
-            np.asarray(observation, dtype=np.float32)
-        ).unsqueeze(0)
+    assert loss is not None
+    assert np.isfinite(loss)
+    assert agent.training_steps == 1
 
-        # Calculer les valeurs Q sans modifier les poids
-        with torch.no_grad():
-            q_values = self.model(observation)
+    # Vérifier que les poids ont réellement changé
+    changement = any(
+        not torch.equal(old, new)
+        for old, new in zip(
+            anciens_poids,
+            agent.model.parameters()
+        )
+    )
 
-        # Retourner l'action avec la plus grande valeur Q
-        return q_values.argmax(dim=1).item()
+    assert changement
 
-    def diminuer_epsilon(self):
-        # Réduire progressivement l'exploration
-        self.epsilon = max(
-            self.epsilon_min,
-            self.epsilon * self.epsilon_decay
+    print("Apprentissage : OK")
+    print("Loss :", loss)
+
+
+def test_synchronisation():
+    agent = DQNAgent(target_update_frequency=1)
+    memoire = ReplayMemory(capacity=100)
+
+    for _ in range(40):
+        state = np.random.rand(1, 84, 84).astype(np.float32)
+        next_state = np.random.rand(1, 84, 84).astype(np.float32)
+
+        memoire.ajouter(
+            state,
+            np.random.randint(0, 3),
+            1.0,
+            next_state,
+            False
         )
 
-    def apprendre(self, memoire, batch_size=32):
-        # Attendre d'avoir assez d'expériences
-        if len(memoire) < batch_size:
-            return None
+    agent.apprendre(memoire, batch_size=32)
 
-        # Sélectionner un mini-batch dans la mémoire
-        batch = memoire.echantillonner(batch_size)
-        states, actions, rewards, next_states, dones = zip(*batch)
+    # Après une mise à jour, les deux réseaux doivent être identiques
+    for p1, p2 in zip(
+        agent.model.parameters(),
+        agent.target_model.parameters()
+    ):
+        assert torch.equal(p1, p2)
 
-        # Convertir les expériences en tenseurs PyTorch
-        states = torch.as_tensor(
-            np.array(states), dtype=torch.float32
-        )
-        actions = torch.tensor(actions, dtype=torch.long)
-        rewards = torch.tensor(rewards, dtype=torch.float32)
-        dones = torch.tensor(dones, dtype=torch.float32)
+    print("Synchronisation : OK")
 
-        # Remplacer les observations None en fin de partie
-        next_states = [
-            s if s is not None else np.zeros((1, 84, 84), dtype=np.float32)
-            for s in next_states
-        ]
-        next_states = torch.as_tensor(
-            np.array(next_states), dtype=torch.float32
-        )
 
-        # Calculer les valeurs Q des actions réellement effectuées
-        q_values = self.model(states)
-        q_pred = q_values.gather(
-            1, actions.unsqueeze(1)
-        ).squeeze(1)
+def test_sauvegarde_chargement():
+    agent = DQNAgent()
+    agent.epsilon = 0.42
+    agent.training_steps = 123
 
-        # Calculer les valeurs Q cibles avec le réseau cible
-        # Ne pas prendre en compte les récompenses futures si done=True
-        with torch.no_grad():
-            q_next = self.target_model(next_states).max(dim=1).values
-            q_target = rewards + self.gamma * q_next * (1 - dones)
+    with tempfile.TemporaryDirectory() as dossier:
+        chemin = os.path.join(dossier, "test.pth")
 
-        # Mesurer l'erreur entre les prédictions et les cibles
-        loss = self.loss_fn(q_pred, q_target)
+        agent.sauvegarder(chemin)
 
-        # Calculer les gradients et mettre à jour les poids du réseau
-        self.optimizer.zero_grad()
-        loss.backward()
-        self.optimizer.step()
+        nouvel_agent = DQNAgent()
+        nouvel_agent.charger(chemin)
 
-        # Compter les mises à jour et synchroniser périodiquement les réseaux
-        self.training_steps += 1
+        assert nouvel_agent.epsilon == 0.42
+        assert nouvel_agent.training_steps == 123
 
-        if self.training_steps % self.target_update_frequency == 0:
-            self.mettre_a_jour_cible()
+        for p1, p2 in zip(
+            agent.model.parameters(),
+            nouvel_agent.model.parameters()
+        ):
+            assert torch.equal(p1, p2)
 
-        return loss.item()
+    print("Sauvegarde / chargement : OK")
 
-    def mettre_a_jour_cible(self):
-        # Copier les poids du réseau principal vers le réseau cible
-        self.target_model.load_state_dict(
-            self.model.state_dict()
-        )
 
-    def sauvegarder(self, chemin="dqn_model.pth"):
-        # Conserver les réseaux et les paramètres d'apprentissage
-        sauvegarde = {
-            "model": self.model.state_dict(),
-            "target_model": self.target_model.state_dict(),
-            "optimizer": self.optimizer.state_dict(),
-            "epsilon": self.epsilon,
-            "training_steps": self.training_steps
-        }
+if __name__ == "__main__":
+    test_initialisation()
+    test_choisir_action()
+    test_epsilon()
+    test_apprentissage()
+    test_synchronisation()
+    test_sauvegarde_chargement()
 
-        torch.save(sauvegarde, chemin)
-
-    def charger(self, chemin="dqn_model.pth"):
-        # Récupérer les paramètres sauvegardés
-        sauvegarde = torch.load(
-            chemin,
-            map_location="cpu",
-            weights_only=True
-        )
-
-        self.model.load_state_dict(sauvegarde["model"])
-        self.target_model.load_state_dict(sauvegarde["target_model"])
-        self.optimizer.load_state_dict(sauvegarde["optimizer"])
-
-        self.epsilon = sauvegarde["epsilon"]
-        self.training_steps = sauvegarde["training_steps"]
+    print("\nTous les tests sont réussis !")
