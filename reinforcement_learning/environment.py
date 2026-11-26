@@ -13,7 +13,7 @@ class VizDoomEnv:
         self.game.set_episode_timeout(300)
 
         # Pénalité pour chaque tic écoulé
-        self.game.set_living_reward(-1.0)
+        #self.game.set_living_reward(-1.0) # déjà déf dans basic.cfg
         self.game.set_window_visible(visible)
         self.game.set_mode(vzd.Mode.PLAYER)
         self.game.set_screen_resolution(
