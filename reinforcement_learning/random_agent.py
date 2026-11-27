@@ -32,18 +32,17 @@ ajouter_entete_metrics = (
 env = VizDoomEnv(visible=True)
 
 try:
-    with open(csv_path, "a", newline="", encoding="utf-8") as fichier, \
-         open(metrics_path, "a", newline="", encoding="utf-8") as fichier_metrics:
+    with open(metrics_path, "a", newline="", encoding="utf-8") as fichier_metrics:
 
-        writer = csv.writer(fichier)
+        # writer = csv.writer(fichier)
         metrics_writer = csv.writer(fichier_metrics)
 
-        if ajouter_entete:
-            writer.writerow([
-                "date_execution",
-                "episode",
-                "total_reward"
-            ])
+        # if ajouter_entete:
+        #     writer.writerow([
+        #         "date_execution",
+        #         "episode",
+        #         "total_reward"
+        #     ])
 
         if ajouter_entete_metrics:
             metrics_writer.writerow([
@@ -78,11 +77,11 @@ try:
             stats = env.get_episode_stats()
 
             # Ancien CSV : format conservé
-            writer.writerow([
-                date_execution,
-                episode + 1,
-                total_reward
-            ])
+            #writer.writerow([
+            #    date_execution,
+            #    episode + 1,
+            #    total_reward
+            #])
 
             # Nouveau CSV : statistiques détaillées
             metrics_writer.writerow([
@@ -94,7 +93,7 @@ try:
                 stats["timeout"]
             ])
 
-            fichier.flush()
+            #fichier.flush()
             fichier_metrics.flush()
 
             print(
@@ -105,7 +104,7 @@ try:
                 f"timeout = {stats['timeout']}"
             )
 
-    print(f"Résultats enregistrés dans : {csv_path}")
+    #print(f"Résultats enregistrés dans : {csv_path}")
     print(f"Statistiques enregistrées dans : {metrics_path}")
 
 finally:
