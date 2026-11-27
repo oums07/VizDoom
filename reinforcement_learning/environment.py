@@ -67,6 +67,19 @@ class VizDoomEnv:
             observation = self.preprocess(image)
 
         return observation, reward, done, {}
+    
+    def get_episode_stats(self):
+        if not self.game.is_episode_finished():
+            raise RuntimeError("La partie n'est pas terminée.")
+        kill_count = int(self.game.get_game_variable(vzd.GameVariable.KILLCOUNT))
+
+        return {
+            "success": kill_count > 0,
+            "kill_count": kill_count,
+            "timeout": self.game.is_episode_timeout_reached(),
+            "episode_tics": self.game.get_episode_time(),
+            "total_reward": self.game.get_total_reward()
+        }
 
     def close(self):
         self.game.close()

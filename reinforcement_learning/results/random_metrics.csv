@@ -1,0 +1,6 @@
+date_execution,episode,kill_count,success,total_reward,episode_tics,timeout
+2026-11-27T23:14:41,1,0,False,-380.0,314,True
+2026-11-27T23:14:41,2,0,False,-385.0,314,True
+2026-11-27T23:14:41,3,1,True,46.0,0,False
+2026-11-27T23:14:41,4,0,False,-385.0,314,True
+2026-11-27T23:14:41,5,1,True,93.0,0,False
