@@ -11,6 +11,7 @@ class VizDoomEnv:
         self.game.load_config(str(scenario))
         # Limite de durée en tics de simulation
         self.game.set_episode_timeout(300)
+        self.episode_tics = 0
 
         # Pénalité pour chaque tic écoulé
         #self.game.set_living_reward(-1.0) # déjà déf dans basic.cfg
@@ -36,6 +37,7 @@ class VizDoomEnv:
 
     def reset(self):
         self.game.new_episode()
+        self.episode_tics = 0
         image = self.game.get_state().screen_buffer
         return self.preprocess(image)
     def preprocess(self, image):
@@ -58,6 +60,7 @@ class VizDoomEnv:
                 "La partie est terminée. Appelle reset() avant de rejouer."
             )
         reward = self.game.make_action(self.actions[action])
+        self.episode_tics+=1
         done = self.game.is_episode_finished()
 
         if done:
@@ -76,7 +79,7 @@ class VizDoomEnv:
         return {
             "kill_count": kill_count,
             "timeout": self.game.is_episode_timeout_reached(),
-            "episode_tics": self.game.get_episode_time(),
+            "episode_tics": self.episode_tics,
             "total_reward": self.game.get_total_reward()
         }
 
