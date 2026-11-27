@@ -74,7 +74,6 @@ class VizDoomEnv:
         kill_count = int(self.game.get_game_variable(vzd.GameVariable.KILLCOUNT))
 
         return {
-            "success": kill_count > 0,
             "kill_count": kill_count,
             "timeout": self.game.is_episode_timeout_reached(),
             "episode_tics": self.game.get_episode_time(),

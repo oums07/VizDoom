@@ -50,13 +50,12 @@ try:
                 "date_execution",
                 "episode",
                 "kill_count",
-                "success",
                 "total_reward",
                 "episode_tics",
                 "timeout"
             ])
 
-        for episode in range(5):
+        for episode in range(50):
             observation = env.reset()
 
             print(
@@ -90,7 +89,6 @@ try:
                 date_execution,
                 episode + 1,
                 stats["kill_count"],
-                stats["success"],
                 stats["total_reward"],
                 stats["episode_tics"],
                 stats["timeout"]
@@ -102,7 +100,6 @@ try:
             print(
                 f"Partie {episode + 1} : "
                 f"éliminations = {stats['kill_count']} | "
-                f"réussite = {stats['success']} | "
                 f"récompense = {stats['total_reward']} | "
                 f"durée = {stats['episode_tics']} tics | "
                 f"timeout = {stats['timeout']}"
