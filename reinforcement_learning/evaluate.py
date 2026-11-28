@@ -12,8 +12,8 @@ MODEL_VERSION = "dqn_v1"
 MODEL_RUN_ID = "20261128_014058_668689"
 
 # Paramètres de l'évaluation
-NB_EPISODES = 250  # Test initial, puis passer à 250
-VISIBLE = True
+NB_EPISODES = 20  # Test initial, puis passer à 250
+VISIBLE = False
 
 def main():
 
@@ -40,6 +40,8 @@ def main():
         results_dir /
         f"{model_name}_eval_{eval_id}_metrics.csv"
     )
+    
+    decisions_path = (results_dir /f"{model_name}_eval_{eval_id}_decisions.csv")
 
     env = VizDoomEnv(visible=VISIBLE)
 
@@ -63,17 +65,62 @@ def main():
         print(f"Épisodes d'évaluation : {NB_EPISODES}")
 
         episode_metrics = []
+        decision_records = []
 
         for episode in range(1, NB_EPISODES + 1):
 
             state = env.reset()
             done = False
 
-            while not done:
+            
+            step_number = 0
 
+            while not done:
+                step_number += 1
+
+                # Décision du réseau à partir de l'image
                 action = agent.choisir_action(state)
 
+                # Copier les valeurs Q calculées avant l'action
+                q_values = agent.last_q_values
+
+                # Exécuter l'action dans ViZDoom
                 next_state, reward, done, infos = env.step(action)
+
+                # Nom lisible de l'action
+                action_names = {
+                    0: "left",
+                    1: "right",
+                    2: "shoot"
+                }
+
+                # Une ligne de diagnostic par décision
+                decision_records.append({
+                    "episode": episode,
+                    "step": step_number,
+                    "monster_y": infos["monster_position"],
+                    "action": action,
+                    "action_name": action_names[action],
+                    "q_left": (
+                        round(float(q_values[0]),2)
+                        if q_values is not None else None
+                    ),
+                    "q_right": (
+                        round(float(q_values[1]),2)
+                        if q_values is not None else None
+                    ),
+                    "q_shoot": (
+                        round(float(q_values[2]),2)
+                        if q_values is not None else None
+                    ),
+                    "player_y_before": infos["player_y_before"],
+                    "player_y_after": infos["player_y_after"],
+                    "player_y_delta": infos["player_y_delta"],
+                    "ammo_before": infos["ammo_before"],
+                    "ammo_after": infos["ammo_after"],
+                    "reward": reward,
+                    "done": done
+                })
 
                 state = next_state
 
@@ -125,6 +172,41 @@ def main():
 
             writer.writeheader()
             writer.writerows(episode_metrics)
+            
+        
+        # Écriture du journal détaillé des décisions
+        decision_columns = [
+            "episode",
+            "step",
+            "monster_y",
+            "action",
+            "action_name",
+            "q_left",
+            "q_right",
+            "q_shoot",
+            "player_y_before",
+            "player_y_after",
+            "player_y_delta",
+            "ammo_before",
+            "ammo_after",
+            "reward",
+            "done"
+        ]
+
+        with open(
+            decisions_path,
+            "x",
+            newline="",
+            encoding="utf-8"
+        ) as fichier:
+            writer = csv.DictWriter(
+                fichier,
+                fieldnames=decision_columns
+            )
+            writer.writeheader()
+            writer.writerows(decision_records)
+
+        print(f"Journal des décisions : {decisions_path}")
 
         # Bilan global
         success_rate = (

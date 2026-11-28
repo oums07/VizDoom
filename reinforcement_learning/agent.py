@@ -48,11 +48,14 @@ class DQNAgent:
 
         # Compteur des mises à jour d'apprentissage
         self.training_steps = 0
+        self.last_q_values = None
         self.target_update_frequency = target_update_frequency
 
+    
     def choisir_action(self, observation):
         # Exploration
         if random.random() < self.epsilon:
+            self.last_q_values = None
             return random.randrange(self.nb_actions)
 
         # Exploitation
@@ -62,6 +65,12 @@ class DQNAgent:
 
         with torch.no_grad():
             q_values = self.model(observation)
+
+        # Conserver les valeurs Q pour le diagnostic.
+        # Cela ne modifie pas la décision du réseau.
+        self.last_q_values = (
+            q_values.squeeze(0).cpu().numpy().copy()
+        )
 
         return q_values.argmax(dim=1).item()
 

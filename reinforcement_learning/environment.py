@@ -60,6 +60,7 @@ class VizDoomEnv:
 
         return observation[np.newaxis, :, :]
 
+    
     def step(self, action):
         if not isinstance(action, (int, np.integer)):
             raise ValueError("L'action doit être un entier : 0, 1 ou 2.")
@@ -71,9 +72,27 @@ class VizDoomEnv:
             raise RuntimeError(
                 "La partie est terminée. Appelle reset() avant de rejouer."
             )
+
+        # Informations avant l'action (diagnostic uniquement)
+        player_y_before = round(self.game.get_game_variable(
+            vzd.GameVariable.POSITION_Y
+        ),2)
+        ammo_before = self.game.get_game_variable(
+            vzd.GameVariable.AMMO2
+        )
+
+        # Exécution inchangée de l'action
         reward = self.game.make_action(self.actions[action])
-        self.episode_tics+=1
+        self.episode_tics += 1
         done = self.game.is_episode_finished()
+
+        # Informations après l'action
+        player_y_after = round(self.game.get_game_variable(
+            vzd.GameVariable.POSITION_Y
+        ),2)
+        ammo_after = self.game.get_game_variable(
+            vzd.GameVariable.AMMO2
+        )
 
         if done:
             observation = None
@@ -81,7 +100,19 @@ class VizDoomEnv:
             image = self.game.get_state().screen_buffer
             observation = self.preprocess(image)
 
-        return observation, reward, done, {}
+        # Informations destinées au journal d'évaluation,
+        # jamais à l'observation du DQN.
+        info = {
+            "monster_position": self.monster_position,
+            "player_y_before": player_y_before,
+            "player_y_after": player_y_after,
+            "player_y_delta": round(player_y_after - player_y_before,2),
+            "ammo_before": ammo_before,
+            "ammo_after": ammo_after,
+            "action_tics": 1
+        }
+
+        return observation, reward, done, info
     
     def get_episode_stats(self):
         if not self.game.is_episode_finished():
