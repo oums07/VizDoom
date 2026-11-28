@@ -29,7 +29,6 @@ VALIDATION_FREQUENCY = 100
 VALIDATION_EPISODES = 250
 VALIDATION_SEED = 424242
 
-TARGET_WIN_RATE = 1.0
 MIN_REWARD_IMPROVEMENT = 1.0
 MAX_VALIDATIONS_WITHOUT_IMPROVEMENT = 5
 
@@ -228,6 +227,13 @@ def main():
         print(f"Validation : tous les {VALIDATION_FREQUENCY} épisodes")
         print(f"Épisodes par validation : {VALIDATION_EPISODES}")
         print(f"Seed de validation : {VALIDATION_SEED}")
+        print(
+            "Arrêt anticipé : après "
+            f"{MAX_VALIDATIONS_WITHOUT_IMPROVEMENT} validations "
+            "sans hausse de récompense d’au moins "
+            f"{MIN_REWARD_IMPROVEMENT:.1f} point(s), "
+            f"à partir de {MIN_EPISODES} épisodes."
+        )
         print(f"Fichier métriques : {metrics_path}")
         print(f"Fichier décisions : {decisions_path}")
         print("===================================\n")
@@ -375,25 +381,19 @@ def main():
                     # Sauvegarde du dernier état à chaque validation.
                     agent.sauvegarder(str(last_model_path))
 
-                    if validation["win_rate"] >= TARGET_WIN_RATE:
-                        if plateau_reference_reward is None:
-                            plateau_reference_reward = (
-                                validation["mean_reward"]
-                            )
-                            validations_without_improvement = 0
-                        elif (
-                            validation["mean_reward"]
-                            >= plateau_reference_reward
-                            + MIN_REWARD_IMPROVEMENT
-                        ):
-                            plateau_reference_reward = (
-                                validation["mean_reward"]
-                            )
-                            validations_without_improvement = 0
-                        else:
-                            validations_without_improvement += 1
-                    else:
+                    # Le critère de convergence dépend uniquement de la
+                    # récompense moyenne, quel que soit le taux de victoire.
+                    if plateau_reference_reward is None:
+                        plateau_reference_reward = validation["mean_reward"]
                         validations_without_improvement = 0
+                    elif (
+                        validation["mean_reward"]
+                        >= plateau_reference_reward + MIN_REWARD_IMPROVEMENT
+                    ):
+                        plateau_reference_reward = validation["mean_reward"]
+                        validations_without_improvement = 0
+                    else:
+                        validations_without_improvement += 1
 
                     print(
                         "Validations sans amélioration significative : "
