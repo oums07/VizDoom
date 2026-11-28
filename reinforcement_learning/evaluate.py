@@ -34,7 +34,7 @@ def save_observation(image, path):
 
     image = np.clip(image, 0, 255).astype(np.uint8)
 
-    Image.fromarray(image).save(path, format="PNG")
+    save_observation(image, path)
 
     # Vérifier que le fichier contient bien une image lisible.
     with Image.open(path) as check:
@@ -122,7 +122,7 @@ def save_observation(observation, path):
         255
     ).astype(np.uint8)
 
-    Image.fromarray(image, mode="L").save(path)
+    save_observation(image, path)
 
 def get_q_metrics(q_values, action):
     """Calcule les indicateurs de décision du réseau."""
