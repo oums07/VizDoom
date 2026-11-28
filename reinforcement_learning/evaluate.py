@@ -48,7 +48,7 @@ def save_observation(image, path):
 # --------------------------------------------------
 
 MODEL_VERSION = "dqn_v1"
-MODEL_RUN_ID = "20261128_014058_668689"
+MODEL_RUN_ID = "20261128_155445_397771"
 
 DEFAULT_EPISODES = 250
 VISIBLE = False
