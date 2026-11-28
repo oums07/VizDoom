@@ -122,12 +122,14 @@ def main():
                 "timeout": stats["timeout"],
                 "epsilon": agent.epsilon,
                 "updates": len(losses),
+                "shots_fired": stats["shots_fired"],
                 "mean_loss": mean_loss
             })
         
             print(
                 f"Episode {episode}/{NB_EPISODES} | "
                 f"Kills: {stats['kill_count']} | "
+                f"Shots: {stats['shots_fired']}| "
                 f"Reward: {stats['total_reward']:.2f} | "
                 f"Tics: {stats['episode_tics']} | "
                 f"Epsilon: {agent.epsilon:.4f} | "
@@ -145,6 +147,7 @@ def main():
                 "episode",
                 "kill_count",
                 "total_reward",
+                "shots_fired",
                 "episode_tics",
                 "timeout",
                 "epsilon",

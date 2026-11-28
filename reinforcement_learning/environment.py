@@ -37,6 +37,7 @@ class VizDoomEnv:
 
     def reset(self):
         self.game.new_episode()
+        self.episode_initial_ammo = self.game.get_game_variable(vzd.GameVariable.AMMO2)
         self.episode_tics = 0
         image = self.game.get_state().screen_buffer
         return self.preprocess(image)
@@ -75,11 +76,15 @@ class VizDoomEnv:
         if not self.game.is_episode_finished():
             raise RuntimeError("La partie n'est pas terminée.")
         kill_count = int(self.game.get_game_variable(vzd.GameVariable.KILLCOUNT))
+        final_ammo = self.game.get_game_variable(vzd.GameVariable.AMMO2)
+
+        shots_fired = max(0,int(round(self.episode_initial_ammo - final_ammo)))
 
         return {
             "kill_count": kill_count,
             "timeout": self.game.is_episode_timeout_reached(),
             "episode_tics": self.episode_tics,
+            "shots_fired": shots_fired,
             "total_reward": self.game.get_total_reward()
         }
 
