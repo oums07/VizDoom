@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 from datetime import datetime
 from pathlib import Path
+import csv
 
 from agent import DQNAgent
 from environment import VizDoomEnv
@@ -11,7 +12,7 @@ from replay_memory import ReplayMemory
 MODEL_VERSION = "dqn_v1"
 
 # Paramètres de l'expérience
-NB_EPISODES = 5
+NB_EPISODES = 500
 BATCH_SIZE = 32
 MEMORY_CAPACITY = 10_000
 VISIBLE=True #est-ce que les fenêtres apparaissent
@@ -120,6 +121,7 @@ def main():
                 "episode_tics": stats["episode_tics"],
                 "timeout": stats["timeout"],
                 "epsilon": agent.epsilon,
+                "updates": len(losses),
                 "mean_loss": mean_loss
             })
         
@@ -136,6 +138,25 @@ def main():
         agent.sauvegarder(str(model_path))
         
         print(f"Modèle sauvegardé : {model_path}")
+        
+        # Écriture des métriques à la fin de la série
+        with open(metrics_path, "x", newline="", encoding="utf-8") as fichier:
+            colonnes = [
+                "episode",
+                "kill_count",
+                "total_reward",
+                "episode_tics",
+                "timeout",
+                "epsilon",
+                "updates",
+                "mean_loss"
+            ]
+        
+            writer = csv.DictWriter(fichier, fieldnames=colonnes)
+            writer.writeheader()
+            writer.writerows(episode_metrics)
+
+        print(f"Métriques enregistrées : {metrics_path}")
 
     finally:
         env.close()
