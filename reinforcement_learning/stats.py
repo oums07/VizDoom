@@ -2,7 +2,15 @@
 # -*- coding: utf-8 -*-
 
 import pandas as pd
-df = pd.read_csv("results/random_metrics.csv")
+file=input("Quel fichier dans results")
+df = pd.read_csv("results/"+file)
+
+
+df["shots_fired"] = (
+    (106 * df["kill_count"]
+     - df["episode_tics"]
+     - df["total_reward"]) / 5
+).round().astype(int) #quand il est pas direct en csv
 
 print(df.head())
 
