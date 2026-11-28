@@ -9,6 +9,7 @@ class VizDoomEnv:
 
         scenario = Path(vzd.scenarios_path) / "basic.cfg"
         self.game.load_config(str(scenario))
+        self.game.set_objects_info_enabled(True)
         # Limite de durée en tics de simulation
         self.game.set_episode_timeout(300)
         self.episode_tics = 0
@@ -39,7 +40,17 @@ class VizDoomEnv:
         self.game.new_episode()
         self.episode_initial_ammo = self.game.get_game_variable(vzd.GameVariable.AMMO2)
         self.episode_tics = 0
-        image = self.game.get_state().screen_buffer
+        state = self.game.get_state()
+
+        # Récupération de la position initiale du monstre
+        self.monster_start_position = None
+        
+        for obj in state.objects:
+            if obj.category == "Monster":
+                self.monster_start_position = obj.position_y
+                break
+        print("Position initiale du monstre :", self.monster_start_position)
+        image = state.screen_buffer
         return self.preprocess(image)
     def preprocess(self, image):
         image = Image.fromarray(image)
