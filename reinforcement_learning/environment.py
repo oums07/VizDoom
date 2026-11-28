@@ -43,13 +43,13 @@ class VizDoomEnv:
         state = self.game.get_state()
 
         # Récupération de la position initiale du monstre
-        self.monster_start_position = None
+        self.monster_position = None
         
         for obj in state.objects:
             if obj.category == "Monster":
-                self.monster_start_position = obj.position_y
+                self.monster_position = round(obj.position_y)
                 break
-        print("Position initiale du monstre :", self.monster_start_position)
+        print("Position initiale du monstre :", self.monster_position)
         image = state.screen_buffer
         return self.preprocess(image)
     def preprocess(self, image):
@@ -96,7 +96,8 @@ class VizDoomEnv:
             "timeout": self.game.is_episode_timeout_reached(),
             "episode_tics": self.episode_tics,
             "shots_fired": shots_fired,
-            "total_reward": self.game.get_total_reward()
+            "total_reward": self.game.get_total_reward(),
+            "monster_position" : self.monster_position
         }
 
     def close(self):
