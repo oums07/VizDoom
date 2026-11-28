@@ -34,6 +34,14 @@ class VizDoomEnv:
             [False, False, True]    # Action 2 : tirer
         ]
         self.game.set_screen_format(vzd.ScreenFormat.GRAY8)
+
+        # Variables accessibles pour le diagnostic.
+        # Elles ne sont PAS ajoutées à l'observation du réseau.
+        self.game.set_available_game_variables([
+            vzd.GameVariable.AMMO2,
+            vzd.GameVariable.POSITION_Y
+        ])
+        
         self.game.init()
 
     def reset(self):
@@ -61,37 +69,37 @@ class VizDoomEnv:
         return observation[np.newaxis, :, :]
 
     
+    
     def step(self, action):
         if not isinstance(action, (int, np.integer)):
             raise ValueError("L'action doit être un entier : 0, 1 ou 2.")
 
         if not 0 <= action < len(self.actions):
-            raise ValueError("Action invalide : choisir 0, 1 ou 2.")
+            raise ValueError("Action invalide : 0, 1 ou 2.")
 
         if self.game.is_episode_finished():
-            raise RuntimeError(
-                "La partie est terminée. Appelle reset() avant de rejouer."
-            )
+            raise RuntimeError("La partie est déjà terminée.")
 
-        # Informations avant l'action (diagnostic uniquement)
-        player_y_before = round(self.game.get_game_variable(
-            vzd.GameVariable.POSITION_Y
-        ),2)
-        ammo_before = self.game.get_game_variable(
-            vzd.GameVariable.AMMO2
+        # Position et munitions avant l'action
+        player_y_before = float(
+            self.game.get_game_variable(vzd.GameVariable.POSITION_Y)
+        )
+        ammo_before = float(
+            self.game.get_game_variable(vzd.GameVariable.AMMO2)
         )
 
-        # Exécution inchangée de l'action
-        reward = self.game.make_action(self.actions[action])
+        # Une action = un tic, comme dans le code actuel
+        reward = self.game.make_action(self.actions[action], 1)
+
         self.episode_tics += 1
         done = self.game.is_episode_finished()
 
-        # Informations après l'action
-        player_y_after = round(self.game.get_game_variable(
-            vzd.GameVariable.POSITION_Y
-        ),2)
-        ammo_after = self.game.get_game_variable(
-            vzd.GameVariable.AMMO2
+        # Position et munitions après l'action
+        player_y_after = float(
+            self.game.get_game_variable(vzd.GameVariable.POSITION_Y)
+        )
+        ammo_after = float(
+            self.game.get_game_variable(vzd.GameVariable.AMMO2)
         )
 
         if done:
@@ -100,16 +108,13 @@ class VizDoomEnv:
             image = self.game.get_state().screen_buffer
             observation = self.preprocess(image)
 
-        # Informations destinées au journal d'évaluation,
-        # jamais à l'observation du DQN.
         info = {
             "monster_position": self.monster_position,
             "player_y_before": player_y_before,
             "player_y_after": player_y_after,
-            "player_y_delta": round(player_y_after - player_y_before,2),
+            "player_y_delta": player_y_after - player_y_before,
             "ammo_before": ammo_before,
-            "ammo_after": ammo_after,
-            "action_tics": 1
+            "ammo_after": ammo_after
         }
 
         return observation, reward, done, info

@@ -52,6 +52,7 @@ class DQNAgent:
         self.target_update_frequency = target_update_frequency
 
     
+    
     def choisir_action(self, observation):
         # Exploration
         if random.random() < self.epsilon:
@@ -66,8 +67,7 @@ class DQNAgent:
         with torch.no_grad():
             q_values = self.model(observation)
 
-        # Conserver les valeurs Q pour le diagnostic.
-        # Cela ne modifie pas la décision du réseau.
+        # Copie des valeurs Q pour le diagnostic
         self.last_q_values = (
             q_values.squeeze(0).cpu().numpy().copy()
         )
