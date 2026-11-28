@@ -168,6 +168,20 @@ def main():
         type=int,
         default=DEFAULT_EPISODES
     )
+    
+    parser.add_argument(
+    "--seed",
+    type=int,
+    default=12345,
+    help="Graine aléatoire ViZDoom pour rendre les scénarios reproductibles."
+    )
+    
+    parser.add_argument(
+        "--model-run-id",
+        type=str,
+        default=MODEL_RUN_ID,
+        help="Identifiant du checkpoint à évaluer."
+    )
 
     parser.add_argument(
         "--random",
@@ -195,7 +209,7 @@ def main():
     if args.random:
         model_name = "random_baseline"
     else:
-        model_name = f"{MODEL_VERSION}_run_{MODEL_RUN_ID}"
+        model_name = f"{MODEL_VERSION}_run_{args.model_run_id}"
 
     metrics_path = (
         results_dir /
@@ -211,7 +225,7 @@ def main():
     episode_images_dir.mkdir(parents=True, exist_ok=True)
 
     # Environnement
-    env = VizDoomEnv(visible=VISIBLE)
+    env = VizDoomEnv(visible=VISIBLE,seed=args.seed)
 
     try:
 
@@ -248,6 +262,7 @@ def main():
         print(f"Épisodes : {args.episodes}")
         print(f"Visible : {VISIBLE}")
         print(f"Identifiant : {eval_id}")
+        print(f"Graine : {args.seed}")
         print("===================================\n")
 
         # Statistiques globales

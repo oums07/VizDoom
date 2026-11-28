@@ -4,7 +4,7 @@ import numpy as np
 from PIL import Image
 
 class VizDoomEnv:
-    def __init__(self, visible=True):
+    def __init__(self, visible=True, seed=None):
         self.game = vzd.DoomGame()
 
         scenario = Path(vzd.scenarios_path) / "basic.cfg"
@@ -41,6 +41,10 @@ class VizDoomEnv:
             vzd.GameVariable.AMMO2,
             vzd.GameVariable.POSITION_Y
         ])
+        
+        # Graine fixe pour rendre les épisodes reproductibles.
+        if seed is not None:
+            self.game.set_seed(seed)
         
         self.game.init()
 
