@@ -15,33 +15,7 @@ from PIL import Image
 from agent import DQNAgent
 from environment import VizDoomEnv
 
-def save_observation(image, path):
-    image = np.asarray(image)
 
-    # Retirer la dimension du canal : (1, 84, 84) -> (84, 84)
-    image = np.squeeze(image)
-
-    if image.ndim != 2:
-        raise ValueError(
-            f"Format d'image inattendu : shape={image.shape}"
-        )
-
-    # Les observations prétraitées sont normalisées entre 0 et 1.
-    if np.issubdtype(image.dtype, np.floating):
-        image = np.nan_to_num(image)
-        if image.max() <= 1.0:
-            image = image * 255.0
-
-    image = np.clip(image, 0, 255).astype(np.uint8)
-
-    save_observation(image, path)
-
-    # Vérifier que le fichier contient bien une image lisible.
-    with Image.open(path) as check:
-        check.verify()
-
-    if Path(path).stat().st_size == 0:
-        raise RuntimeError(f"Image vide : {path}")
 
 # --------------------------------------------------
 # CONFIGURATION
@@ -110,19 +84,15 @@ DECISION_COLUMNS = [
 # UTILITAIRES
 # --------------------------------------------------
 
-def save_observation(observation, path):
-    """Sauvegarde l'image réellement reçue par le DQN."""
-
+def sauver_image(observation, path):
+    """Sauvegarde une observation (1, 84, 84) ou (84, 84) en PNG."""
     if observation is None:
         return
-
-    image = np.clip(
-        observation[0] * 255,
-        0,
-        255
-    ).astype(np.uint8)
-
-    save_observation(image, path)
+    image = np.squeeze(np.asarray(observation))
+    if image.ndim != 2:
+        raise ValueError(f"Format d'image inattendu : shape={image.shape}")
+    image = np.clip(image * 255, 0, 255).astype(np.uint8)
+    Image.fromarray(image).save(path)
 
 def get_q_metrics(q_values, action):
     """Calcule les indicateurs de décision du réseau."""
@@ -488,20 +458,20 @@ def main():
                         f"episode_{episode:04d}"
                     )
 
-                    save_observation(
+                    sauver_image(
                         initial_state,
                         episode_images_dir /
                         f"{episode_prefix}_initial.png"
                     )
 
-                    save_observation(
+                    sauver_image(
                         last_state,
                         episode_images_dir /
                         f"{episode_prefix}_final.png"
                     )
 
                     if first_shot_state is not None:
-                        save_observation(
+                        sauver_image(
                             first_shot_state,
                             episode_images_dir /
                             f"{episode_prefix}_first_shot.png"
