@@ -1,6 +1,0 @@
-episode,kill_count,success,total_reward,episode_tics,timeout,shots_fired,monster_position,epsilon,player_y_start,player_y_final,distance_travelled,left_actions,right_actions,shoot_actions,direction_changes,no_motion_moves,first_shot_player_y,first_shot_distance
-1,0,0,-300.0,300,True,0,-143,0.0,32.0,239.97654724121094,207.97654724121094,300,0,0,0,263,,
-2,1,1,89.0,12,False,1,71,0.0,32.0,58.915008544921875,26.915008544921875,6,0,6,0,0,45.50714111328125,25.49285888671875
-3,0,0,-300.0,300,True,0,-109,0.0,32.0,-42.49784851074219,403.3862762451172,145,155,0,77,0,,
-4,1,1,95.0,6,False,1,7,0.0,32.0,32.0,0.0,0,0,6,0,0,32.0,25.0
-5,0,0,-300.0,300,True,0,-159,0.0,32.0,239.97654724121094,207.97654724121094,300,0,0,0,263,,
