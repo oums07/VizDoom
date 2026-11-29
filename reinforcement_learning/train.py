@@ -18,13 +18,17 @@ parser.add_argument(
     "--model-version",
     type=str
     )
+parser.add_argument(
+    "--nb-episodes",
+    type=int
+    )
 args = parser.parse_args()
 
 MODEL_VERSION = "dqn_v" + args.model_version
 
 
 # Paramètres de l'expérience
-NB_EPISODES = 500
+NB_EPISODES = args.nb_episodes
 BATCH_SIZE = 32
 MEMORY_CAPACITY = 10_000
 VISIBLE = True  # Est-ce que les fenêtres apparaissent ?
