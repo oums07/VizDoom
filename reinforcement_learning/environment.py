@@ -12,6 +12,8 @@ class VizDoomEnv:
         self.game.set_objects_info_enabled(True)
         # Limite de durée en tics de simulation
         self.game.set_episode_timeout(300)
+        #self.game.set_ticrate(200) #le jeu va plus vite pour le train, que en mode async donc marche pas
+        
         self.episode_tics = 0
 
         # Pénalité pour chaque tic écoulé
