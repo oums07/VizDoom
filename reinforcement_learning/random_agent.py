@@ -54,7 +54,7 @@ try:
                 "timeout"
             ])
 
-        for episode in range(50):
+        for episode in range(250):
             observation = env.reset()
 
             print(
