@@ -1,0 +1,1 @@
+episode,step,monster_y,player_y_before,player_y_after,player_y_delta,distance_before,distance_after,action,action_name,q_left,q_right,q_shoot,q_selected,q_max,q_second,q_margin,ammo_before,ammo_after,ammo_consumed,reward,done

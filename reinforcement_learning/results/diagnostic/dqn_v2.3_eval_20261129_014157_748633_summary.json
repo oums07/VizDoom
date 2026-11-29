@@ -1,0 +1,15 @@
+{
+    "eval_id": "20261129_014157_748633",
+    "mode": "dqn",
+    "model": "dqn_v2.3",
+    "model_path": "/home/baba/Projets/VizDoom/reinforcement_learning/models/dqn_v2.3.pth",
+    "episodes": 250,
+    "successes": 30,
+    "failures": 220,
+    "success_rate": 0.12,
+    "mean_reward": -268.4,
+    "mean_shots": 1.908,
+    "mean_tics": 271.58,
+    "metrics_file": "/home/baba/Projets/VizDoom/reinforcement_learning/results/diagnostic/dqn_v2.3_eval_20261129_014157_748633_metrics.csv",
+    "decisions_file": "/home/baba/Projets/VizDoom/reinforcement_learning/results/diagnostic/dqn_v2.3_eval_20261129_014157_748633_decisions.csv"
+}
