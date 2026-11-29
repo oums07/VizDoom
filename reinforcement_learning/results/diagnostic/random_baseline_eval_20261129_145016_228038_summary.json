@@ -1,0 +1,15 @@
+{
+    "eval_id": "20261129_145016_228038",
+    "mode": "random",
+    "model": "random_baseline",
+    "model_path": null,
+    "episodes": 250,
+    "successes": 128,
+    "failures": 122,
+    "success_rate": 0.512,
+    "mean_reward": -183.524,
+    "mean_shots": 10.364,
+    "mean_tics": 185.976,
+    "metrics_file": "/home/baba/Projets/VizDoom/reinforcement_learning/results/diagnostic/random_baseline_eval_20261129_145016_228038_metrics.csv",
+    "decisions_file": "/home/baba/Projets/VizDoom/reinforcement_learning/results/diagnostic/random_baseline_eval_20261129_145016_228038_decisions.csv"
+}
